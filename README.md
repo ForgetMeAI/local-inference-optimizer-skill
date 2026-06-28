@@ -6,43 +6,43 @@
 
 # Local Inference Optimizer Skill
 
-**Agent skill for choosing, installing, and tuning the right LLM inference stack for real hardware.**
+**Источник идеи:** [Ahmad Osman's LLM inference engine decision guide](https://x.com/TheAhmadOsman/status/2057183854444843202)
 
-It teaches Hermes / Claude Code / Codex-style agents to inspect your machine, choose an inference engine, create a `uv` + `.venv` project, tune kernels/quantization/batching/KV cache, and verify the server with a real smoke test.
+**Языки:** [🇷🇺 Русский — основная документация](#-русский) · [🇬🇧 English](#-english) · [🇨🇳 中文](#-中文)
 
-> Inspired by Ahmad Osman's LLM inference engine decision guide: https://x.com/TheAhmadOsman/status/2057183854444843202
+---
 
-## What it does
+## 🇷🇺 Русский
 
-- **Detects hardware:** Mac/Apple Silicon, NVIDIA CUDA, AMD ROCm, Intel, CPU-only.
-- **Chooses an engine:** MLX, llama.cpp, ExLlama, vLLM, SGLang, TensorRT-LLM, OpenVINO/ONNX Runtime.
-- **Sets up the project:** `uv`, `.venv`, configs, launch scripts, smoke tests, benchmark stubs.
-- **Tunes inference:** context, batching, prefix cache, KV cache, tensor parallel, memory utilization, quantization.
-- **Forces verification:** health check + OpenAI-compatible chat completion before claiming success.
+**Local Inference Optimizer** — skill для Hermes / Claude Code / Codex-агентов, который помогает агенту не гадать, а реально подобрать и настроить LLM inference stack под железо, модель и сценарий.
 
-## Decision map
+Агент должен:
 
-| Hardware / workload | Primary engine |
-|---|---|
-| MacBook / Mac Studio | MLX first, llama.cpp fallback |
-| Laptop / edge / GGUF / odd hardware | llama.cpp |
-| Single consumer RTX | ExLlamaV2 or llama.cpp/vLLM |
-| 2–4 NVIDIA GPUs | ExLlamaV3, vLLM, or SGLang |
-| Production OpenAI-compatible API | vLLM |
-| Long context / MoE / structured output | SGLang |
-| NVIDIA H100/B200 max perf | TensorRT-LLM benchmark path |
-| AMD ROCm | vLLM or SGLang |
-| Intel CPU/GPU | OpenVINO or ONNX Runtime GenAI |
+- определить железо: Apple Silicon, NVIDIA CUDA, AMD ROCm, Intel, CPU-only;
+- выбрать inference engine: MLX, llama.cpp, ExLlama, vLLM, SGLang, TensorRT-LLM, OpenVINO/ONNX Runtime;
+- создать проект через `uv` + `.venv`;
+- подобрать kernels, quantization, context, batching, KV cache, prefix cache, tensor parallel;
+- запустить сервер и проверить его через health check + OpenAI-compatible smoke test.
 
-## Install in Hermes
-
-### One-liner
+### Быстрая установка в Hermes
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ForgetMeAI/local-inference-optimizer-skill/main/install.sh | bash
 ```
 
-### Manual
+Затем в новой сессии:
+
+```bash
+hermes -s local-inference-optimizer
+```
+
+или внутри Hermes-чата:
+
+```text
+/skill local-inference-optimizer
+```
+
+### Ручная установка
 
 ```bash
 git clone https://github.com/ForgetMeAI/local-inference-optimizer-skill.git
@@ -50,34 +50,92 @@ cd local-inference-optimizer-skill
 ./install.sh
 ```
 
-Then start a fresh Hermes session:
-
-```bash
-hermes -s local-inference-optimizer
-```
-
-or load it in chat:
-
-```text
-/skill local-inference-optimizer
-```
-
-## Use with Claude Code / Codex
-
-Generate agent instruction files from the skill:
+### Использование с Claude Code / Codex
 
 ```bash
 ./scripts/export-agent-instructions.sh
 ```
 
-This creates:
+Скрипт создаст:
 
-- `AGENTS.md` for Codex-style agents
-- `CLAUDE.md` for Claude Code
+- `AGENTS.md` — для Codex-style агентов;
+- `CLAUDE.md` — для Claude Code.
 
-You can also copy `SKILL.md` directly into any project instruction system.
+Или просто скопируйте `SKILL.md` в project instructions.
 
-## Prompt to use
+### Готовый prompt
+
+```text
+Используй local-inference-optimizer skill.
+Определи лучший inference engine под моё железо, настрой проект через uv + venv, подбери kernels/quantization, подкрути flags, batching, KV cache и оптимизируй запуск под мою модель и машину.
+
+Модель: <HF repo или локальный путь>
+Цель: <локальный чат / OpenAI API / production / long context / throughput / latency>
+```
+
+### Карта выбора engine
+
+| Железо / сценарий | Стартовый engine |
+|---|---|
+| MacBook / Mac Studio | MLX, fallback llama.cpp |
+| Laptop / edge / GGUF / странное железо | llama.cpp |
+| Один consumer RTX | ExLlamaV2 или llama.cpp/vLLM |
+| 2–4 NVIDIA GPU | ExLlamaV3, vLLM или SGLang |
+| Production OpenAI-compatible API | vLLM |
+| Long context / MoE / structured output | SGLang |
+| NVIDIA H100/B200 max performance | TensorRT-LLM benchmark path |
+| AMD ROCm | vLLM или SGLang |
+| Intel CPU/GPU | OpenVINO или ONNX Runtime GenAI |
+
+### Структура репозитория
+
+```text
+.
+├── SKILL.md                         # основной Hermes skill
+├── install.sh                       # установка в ~/.hermes/skills/mlops/
+├── scripts/
+│   ├── validate-skill.py            # проверка skill-файла
+│   └── export-agent-instructions.sh # генерация AGENTS.md + CLAUDE.md
+├── templates/
+│   ├── AGENTS.md
+│   └── CLAUDE.md
+└── README.md
+```
+
+### Проверка
+
+```bash
+python3 scripts/validate-skill.py
+```
+
+Ожидаемый результат:
+
+```text
+OK local-inference-optimizer skill is valid
+```
+
+---
+
+## 🇬🇧 English
+
+**Local Inference Optimizer** is a skill for Hermes / Claude Code / Codex-style agents. It helps the agent inspect real hardware, choose the right LLM inference engine, create a `uv` + `.venv` project, tune runtime flags, and verify the server with a real smoke test.
+
+### Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ForgetMeAI/local-inference-optimizer-skill/main/install.sh | bash
+hermes -s local-inference-optimizer
+```
+
+### Use with Claude Code / Codex
+
+```bash
+./scripts/export-agent-instructions.sh
+```
+
+This generates `AGENTS.md` and `CLAUDE.md` from `SKILL.md`.
+
+### Prompt
 
 ```text
 Use the local-inference-optimizer skill.
@@ -87,32 +145,58 @@ Model: <HF repo or local path>
 Goal: <local chat / OpenAI API / production / long context / throughput / latency>
 ```
 
-## Repo contents
+### Engine map
 
-```text
-.
-├── SKILL.md                         # Main Hermes skill
-├── install.sh                       # Installs the skill into ~/.hermes/skills/mlops/
-├── scripts/
-│   ├── validate-skill.py            # Frontmatter/content sanity checks
-│   └── export-agent-instructions.sh # Generates AGENTS.md + CLAUDE.md
-├── templates/
-│   ├── AGENTS.md                    # Codex/agent integration template
-│   └── CLAUDE.md                    # Claude Code integration template
-└── README.md
-```
+- Apple Silicon: MLX first, llama.cpp fallback.
+- GGUF / edge / unusual hardware: llama.cpp.
+- Single consumer RTX: ExLlamaV2 or llama.cpp/vLLM.
+- Multi-GPU NVIDIA: ExLlamaV3, vLLM, or SGLang.
+- Production API: vLLM.
+- Long context / MoE / structured output: SGLang.
+- NVIDIA datacenter max performance: TensorRT-LLM benchmark path.
 
-## Validate
+---
+
+## 🇨🇳 中文
+
+**Local Inference Optimizer** 是一个适用于 Hermes / Claude Code / Codex 类代理的 skill。它让代理先检查真实硬件，再选择合适的 LLM 推理引擎，创建 `uv` + `.venv` 项目，调整 kernels、量化、batching、KV cache，并通过真实 smoke test 验证服务。
+
+### 安装
 
 ```bash
-python3 scripts/validate-skill.py
+curl -fsSL https://raw.githubusercontent.com/ForgetMeAI/local-inference-optimizer-skill/main/install.sh | bash
+hermes -s local-inference-optimizer
 ```
 
-Expected result:
+### 用于 Claude Code / Codex
+
+```bash
+./scripts/export-agent-instructions.sh
+```
+
+该脚本会根据 `SKILL.md` 生成 `AGENTS.md` 和 `CLAUDE.md`。
+
+### Prompt 示例
 
 ```text
-OK local-inference-optimizer skill is valid
+Use the local-inference-optimizer skill.
+Determine the best inference engine for my hardware, set up the project with uv + venv, choose kernels/quantization, tune flags, batching, KV cache, and optimize launch for my model and machine.
+
+Model: <HF repo or local path>
+Goal: <local chat / OpenAI API / production / long context / throughput / latency>
 ```
+
+### 引擎选择速览
+
+- Apple Silicon：优先 MLX，备用 llama.cpp。
+- GGUF / 边缘设备 / 特殊硬件：llama.cpp。
+- 单张消费级 RTX：ExLlamaV2 或 llama.cpp/vLLM。
+- 多张 NVIDIA GPU：ExLlamaV3、vLLM 或 SGLang。
+- 生产级 OpenAI-compatible API：vLLM。
+- 长上下文 / MoE / 结构化输出：SGLang。
+- NVIDIA 数据中心极致性能：TensorRT-LLM benchmark path。
+
+---
 
 ## License
 
