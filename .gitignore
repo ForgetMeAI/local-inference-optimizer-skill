@@ -1,0 +1,13 @@
+# Generated integration files at repository root
+/AGENTS.md
+/CLAUDE.md
+
+# Local env / caches
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Archives
+*.zip
